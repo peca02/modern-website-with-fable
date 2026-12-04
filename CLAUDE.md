@@ -54,15 +54,20 @@ Create folders only when needed. Do not create empty directories.
 ## Workflow (project-specific, overrides global defaults where stated)
 
 - Communicate with the owner in Serbian. Code, identifiers, comments, and site copy are in English.
-- One plan confirmation at the start of the build. After it is given, work to completion
-  without asking further questions, unless a manual step is required that Claude cannot do.
-- Planning (Phase 0) runs without ultracode, in a single thread. The owner turns ultracode on
-  in the message that confirms the plan; multi-agent orchestration starts only from then.
+- The initial build is complete and merged to `main`. Work continues in short polishing
+  sessions that start by reading `docs/SESSION_SUMMARY.md`, this file and
+  `docs/ART_DIRECTION.md`, not the whole codebase. `PROMPT.md` is the original build brief:
+  it still sets the creative bar, but its Phase 0 and build phases are not repeated.
+- Before starting a task, ask the owner clarifying questions (AskUserQuestion) if anything is
+  unclear. Once answered, work to completion without further questions, unless a manual step
+  is required that Claude cannot do.
 - Development runs in Claude Code on the web (cloud) on this GitHub repository, in a Linux container.
 - Commits and pushes are explicitly allowed: commit and push to the session's working branch often
   (after every working step and at the end of each phase) with clear messages, so no work is lost
   if the session stops on usage limits or timeouts.
   Never push to `main`, never force-push, never merge. Never deploy. Never commit secrets.
+- Each session works on its own branch created from `main`. Open a pull request into `main`
+  when the owner asks; the owner merges it.
 - You may delete files you created or the scaffold generated. Ask before deleting anything that
   existed in the repository before you started. `PROMPT.md`, `CLAUDE.md`, `.agents/`,
   and `skills-lock.json` must never be deleted or moved.
@@ -70,6 +75,25 @@ Create folders only when needed. Do not create empty directories.
   or missing constraints in the final report instead of hiding them.
 - Keep this file current: when a rule here turns out to be wrong for this project, fix the rule
   instead of silently breaking it.
+
+## Working Mode and Usage Budget
+
+The owner is on a small usage limit. Spending tokens carefully matters more than speed.
+These rules hold whatever mode (including ultracode) is switched on.
+
+- The main thread is the default for all connected work: scene, layout, integration, fixes, polish.
+- An agent is allowed only for a task that is large, isolated (its own files), and briefable
+  in a short written instruction. Tell the owner which task and why before starting one.
+- Agents run one at a time: start one, wait for it to finish, review, commit and push, then
+  decide on the next. Never run agents in parallel and never start them in a batch: parallel
+  agents cost about the same tokens but can burn the whole limit in minutes, and every agent
+  interrupted mid-task pays for its whole context again when resumed.
+- If an agent stops with little work left, finish it in the main thread instead of resuming it.
+- Keep context small: do not re-read files already in the conversation, read only the part
+  needed, take screenshots one chapter and one size at a time.
+- After a usage-limit reset or a long pause, resume exactly one thing.
+- At the end of a session or a larger task, update `docs/SESSION_SUMMARY.md` (done, verified,
+  remaining, with file paths), commit and push, and suggest starting a fresh session.
 
 ## 3D / WebGL
 
